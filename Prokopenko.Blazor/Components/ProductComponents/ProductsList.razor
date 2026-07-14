@@ -1,0 +1,35 @@
+@using Prokopenko.Domain.Entities
+@inject Prokopenko.Blazor.Services.IProductService ProductService
+
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    @foreach (var boat in ProductService.Boats)
+    {
+        <div class="col">
+            <div class="card h-100 bg-dark text-light border-secondary">
+                <img src="@boat.Image" class="card-img-top" alt="@boat.Name" style="height: 180px; object-fit: cover;">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div>
+                        <h6 class="fw-bold text-white mb-1">@boat.Name</h6>
+                        <p class="card-text text-muted small text-truncate-2">@boat.Description</p>
+                    </div>
+                    <div class="mt-3 pt-2 border-top border-secondary d-flex justify-content-between align-items-center">
+                        <span class="text-warning fw-bold">@boat.Price.ToString("N0") BYN</span>
+                        <button class="btn btn-sm btn-outline-warning" @onclick="() => SelectBoat(boat)">
+                            Детали
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public EventCallback<Boat> OnBoatSelected { get; set; }
+
+    private async Task SelectBoat(Boat boat)
+    {
+        await OnBoatSelected.InvokeAsync(boat);
+    }
+}

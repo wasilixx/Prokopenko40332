@@ -1,0 +1,6 @@
+{
+  "name": "Продажа яхт и лодок",
+  "description": "Фирменный салон надувных лодок ПВХ и подвесных лодочных моторов «АкваМарин» с быстрой доставкой по всей Беларуси.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

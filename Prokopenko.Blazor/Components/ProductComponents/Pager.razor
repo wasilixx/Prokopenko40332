@@ -1,0 +1,49 @@
+@inject Prokopenko.Blazor.Services.IProductService ProductService
+
+<nav aria-label="Page navigation" class="mt-4">
+    <ul class="pagination justify-content-center">
+        <li class="page-item @(ProductService.CurrentPage == 1 ? "disabled" : "")">
+            <button class="page-link bg-dark text-warning border-secondary" @onclick="PrevPage">
+                &laquo;
+            </button>
+        </li>
+        @for (int i = 1; i <= ProductService.TotalPages; i++)
+        {
+            var pageIndex = i;
+            <li class="page-item @(ProductService.CurrentPage == pageIndex ? "active" : "")">
+                <button class="page-link @(ProductService.CurrentPage == pageIndex ? "bg-warning text-dark border-warning" : "bg-dark text-light border-secondary")" 
+                        @onclick="() => GoToPage(pageIndex)">
+                    @pageIndex
+                </button>
+            </li>
+        }
+        <li class="page-item @(ProductService.CurrentPage == ProductService.TotalPages ? "disabled" : "")">
+            <button class="page-link bg-dark text-warning border-secondary" @onclick="NextPage">
+                &raquo;
+            </button>
+        </li>
+    </ul>
+</nav>
+
+@code {
+    private async Task PrevPage()
+    {
+        if (ProductService.CurrentPage > 1)
+        {
+            await ProductService.SetPageAsync(ProductService.CurrentPage - 1);
+        }
+    }
+
+    private async Task NextPage()
+    {
+        if (ProductService.CurrentPage < ProductService.TotalPages)
+        {
+            await ProductService.SetPageAsync(ProductService.CurrentPage + 1);
+        }
+    }
+
+    private async Task GoToPage(int page)
+    {
+        await ProductService.SetPageAsync(page);
+    }
+}

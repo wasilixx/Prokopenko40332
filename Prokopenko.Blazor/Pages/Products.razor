@@ -1,0 +1,83 @@
+@page "/boats-catalog"
+@using Prokopenko.Domain.Entities
+@inject Prokopenko.Blazor.Services.IProductService ProductService
+@implements IDisposable
+
+<div class="container my-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h3 class="fw-black text-warning">Интерактивный Blazor-салон лодок</h3>
+            <p class="text-muted small">Лабораторная работа №6 — Компоненты Blazor WebAssembly</p>
+        </div>
+    </div>
+
+    <!-- Селектор категорий -->
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <button class="btn btn-sm @(ProductService.CurrentCategory == "all" ? "btn-warning text-dark" : "btn-outline-secondary")"
+                @onclick='() => SelectCategory("all")'>
+            Все лодки
+        </button>
+        @foreach (var cat in ProductService.Categories)
+        {
+            var catNorm = cat.NormalizedName;
+            <button class="btn btn-sm @(ProductService.CurrentCategory == catNorm ? "btn-warning text-dark" : "btn-outline-secondary")"
+                    @onclick="() => SelectCategory(catNorm)">
+                @cat.Name
+            </button>
+        }
+    </div>
+
+    <div class="row">
+        <!-- Список товаров -->
+        <div class="col-lg-8">
+            <ProductsList OnBoatSelected="HandleBoatSelected" />
+            <Pager />
+        </div>
+
+        <!-- Боковая панель деталей -->
+        <div class="col-lg-4">
+            @if (selectedBoat != null)
+            {
+                <ProductDetails Boat="selectedBoat" OnClose="ClearSelection" />
+            }
+            else
+            {
+                <div class="card bg-dark text-muted border-secondary p-4 text-center h-100 d-flex align-items-center justify-content-center">
+                    <p class="mb-0 small">Выберите лодку в списке слева, чтобы открыть детальные технические параметры во встроенном компоненте</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private Boat? selectedBoat;
+
+    protected override async Task OnInitializedAsync()
+    {
+        ProductService.ProductsChanged += StateHasChanged;
+        await ProductService.GetCategoriesAsync();
+        await ProductService.GetBoatsAsync();
+    }
+
+    private async Task SelectCategory(string category)
+    {
+        selectedBoat = null;
+        await ProductService.SetCategoryAsync(category);
+    }
+
+    private void HandleBoatSelected(Boat boat)
+    {
+        selectedBoat = boat;
+    }
+
+    private void ClearSelection()
+    {
+        selectedBoat = null;
+    }
+
+    public void Dispose()
+    {
+        ProductService.ProductsChanged -= StateHasChanged;
+    }
+}
